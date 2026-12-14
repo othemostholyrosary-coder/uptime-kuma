@@ -2,7 +2,7 @@ services:
   - type: web
     name: ghostwatch
     runtime: docker
-    plan: starter
+    plan: free
     region: frankfurt
     branch: ghostwatch/v1.0
     dockerfilePath: ./docker/dockerfile
@@ -12,11 +12,5 @@ services:
     envVars:
       - key: DATA_DIR
         value: /app/data
-      - key: UPTIME_KUMA_PORT
-        value: "10000"
       - key: GHOSTWATCH_TAIL_TOKEN
         sync: false
-    disk:
-      name: ghostwatch-data
-      mountPath: /app/data
-      sizeGB: 1
