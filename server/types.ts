@@ -5,6 +5,9 @@ import { z } from "zod";
  */
 export const monitorConfigSchema = z.object({
     systemServiceName: z.string().max(255).optional(),
+    cloudflareApiToken: z.string().max(2048).optional(),
+    cloudflareAccountId: z.string().max(64).optional(),
+    workerName: z.string().max(255).optional(),
 });
 
 export type MonitorConfig = z.infer<typeof monitorConfigSchema>;

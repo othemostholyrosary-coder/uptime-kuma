@@ -38,6 +38,7 @@
                                     <!-- Unsorted, since HTTP is commonly used -->
                                     <optgroup :label="$t('General Monitor Type')">
                                         <option value="http">HTTP(s)</option>
+                                        <option value="cloudflare-worker">Cloudflare Worker (Ghost Failure)</option>
                                         <option value="keyword">HTTP(s) - {{ $t("Keyword") }}</option>
                                         <option value="port">TCP Port</option>
                                         <option value="ping">Ping</option>
@@ -194,7 +195,8 @@
                                     monitor.type === 'http' ||
                                     monitor.type === 'keyword' ||
                                     monitor.type === 'json-query' ||
-                                    monitor.type === 'real-browser'
+                                    monitor.type === 'real-browser' ||
+                                    monitor.type === 'cloudflare-worker'
                                 "
                                 class="my-3"
                             >
@@ -209,6 +211,42 @@
                                     data-testid="url-input"
                                 />
                             </div>
+
+                            <template v-if="monitor.type === 'cloudflare-worker'">
+                                <div class="my-3">
+                                    <label for="cf-worker-name" class="form-label">Cloudflare Worker name</label>
+                                    <input
+                                        id="cf-worker-name"
+                                        v-model="monitor.config.workerName"
+                                        class="form-control"
+                                        required
+                                        maxlength="255"
+                                    />
+                                </div>
+                                <div class="my-3">
+                                    <label for="cf-account-id" class="form-label">Cloudflare Account ID</label>
+                                    <input
+                                        id="cf-account-id"
+                                        v-model="monitor.config.cloudflareAccountId"
+                                        class="form-control"
+                                        required
+                                        maxlength="64"
+                                    />
+                                </div>
+                                <div class="my-3">
+                                    <label for="cf-api-token" class="form-label">Cloudflare API token</label>
+                                    <input
+                                        id="cf-api-token"
+                                        v-model="monitor.config.cloudflareApiToken"
+                                        type="password"
+                                        autocomplete="new-password"
+                                        class="form-control"
+                                        required
+                                        maxlength="2048"
+                                    />
+                                    <div class="form-text">Requires permission to read Workers Analytics. Keep this token private.</div>
+                                </div>
+                            </template>
 
                             <template v-if="monitor.type === 'websocket-upgrade'">
                                 <h2 class="mt-5 mb-2">{{ $t("WebSocket Options") }}</h2>
