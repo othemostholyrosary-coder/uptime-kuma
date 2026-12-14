@@ -5,7 +5,7 @@ services:
     plan: free
     region: frankfurt
     branch: ghostwatch/v1.0
-    dockerfilePath: ./docker/dockerfile
+    dockerfilePath: ./docker/render.dockerfile
     dockerContext: .
     autoDeploy: true
     healthCheckPath: /
