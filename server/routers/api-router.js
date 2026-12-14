@@ -1,4 +1,5 @@
 let express = require("express");
+const crypto = require("crypto");
 const { allowDevAllOrigin, allowAllOrigin, percentageToColor, filterAndJoin, sendHttpError } = require("../util");
 const { R } = require("redbean-node");
 const apicache = require("../utils/response-cache");
@@ -344,6 +345,38 @@ async function requireDocsAccess(request, response, next) {
 
     sendTextMessage(response, 401, "Log in to Uptime Kuma to view the API documentation.");
 }
+
+// Tail Worker ingestion endpoint. Requires the same bearer token on Render and Cloudflare.
+router.post("/api/events", (request, response) => {
+    const expectedToken = process.env.GHOSTWATCH_TAIL_TOKEN;
+    const authorization = request.get("authorization") || "";
+    const suppliedToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+    if (!expectedToken) {
+        response.status(503).json({ ok: false, msg: "Tail event receiver is not configured" });
+        return;
+    }
+    const supplied = Buffer.from(suppliedToken);
+    const expected = Buffer.from(expectedToken);
+    if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
+        response.status(401).json({ ok: false, msg: "Unauthorized" });
+        return;
+    }
+    if (!request.body || typeof request.body !== "object" || Array.isArray(request.body)) {
+        response.status(400).json({ ok: false, msg: "Expected one Tail Worker event object" });
+        return;
+    }
+
+    // Keep application logs useful without echoing potentially sensitive log payloads.
+    const event = request.body;
+    log.info("cloudflare-tail", JSON.stringify({
+        scriptName: event.scriptName || "unknown",
+        outcome: event.outcome || "unknown",
+        eventTimestamp: event.eventTimestamp || null,
+        exceptionCount: Array.isArray(event.exceptions) ? event.exceptions.length : 0,
+        logCount: Array.isArray(event.logs) ? event.logs.length : 0,
+    }));
+    response.status(202).json({ ok: true });
+});
 
 openAPIRouter.get("/api/openapi.json", requireApiAccess, (request, response) => {
     response.json(getOpenApiDocument());

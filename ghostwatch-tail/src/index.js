@@ -3,7 +3,10 @@ export default {
         for (const event of events) {
             ctx.waitUntil(fetch(env.GHOSTWATCH_URL, {
                 method: "POST",
-                headers: { "content-type": "application/json" },
+                headers: {
+                    "content-type": "application/json",
+                    authorization: `Bearer ${env.GHOSTWATCH_TOKEN}`,
+                },
                 body: JSON.stringify(event),
             }));
         }
