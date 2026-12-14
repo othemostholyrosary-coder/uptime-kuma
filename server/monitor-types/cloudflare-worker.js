@@ -53,7 +53,7 @@ class CloudflareWorkerMonitorType extends MonitorType {
         }
 
         heartbeat.msg = responseTime > 500
-            ? "SLOW - Wall time high. Check D1/KV awaits."
+            ? "SLOW - HTTP response latency is over 500 ms. Check D1/KV awaits."
             : `Worker OK - No ghost. HTTP ${response.status}, Errors match (${workerErrors} in last 5 min).`;
         heartbeat.status = UP;
     }
